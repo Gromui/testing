@@ -22,33 +22,33 @@ def upload(tmp_path):
     return tmp_path / UPLOAD
 
 
-@pytest.fixture
-def downloads():
+@pytest.fixture(scope="session")
+def folder():
     DOWNLOAD_ROOT.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=DOWNLOAD_ROOT) as folder:
         yield Path(folder)
 
 
-@pytest.fixture
-def driver(downloads):
+@pytest.fixture(scope="session")
+def browser_session(folder):
     if BROWSER == "chrome":
         options = webdriver.ChromeOptions()
         options.add_experimental_option("prefs", {
-            "download.default_directory": str(downloads),
+            "download.default_directory": str(folder),
             "download.prompt_for_download": False,
         })
         factory = webdriver.Chrome
     elif BROWSER == "firefox":
         options = webdriver.FirefoxOptions()
         options.set_preference("browser.download.folderList", 2)
-        options.set_preference("browser.download.dir", str(downloads))
+        options.set_preference("browser.download.dir", str(folder))
         options.set_preference("browser.helperApps.neverAsk.saveToDisk", "text/plain,application/octet-stream")
         factory = webdriver.Firefox
     else:
         raise ValueError(f"Unknown browser: {BROWSER}")
     if os.getenv("HEADLESS", "1") == "1":
         options.add_argument("--headless")
-    options.page_load_strategy = "eager"
+    options.page_load_strategy = "normal"
     with factory(options=options) as session:
         session.set_window_size(1280, 900)
         yield session
@@ -57,4 +57,24 @@ def driver(downloads):
 @pytest.fixture
 def wait(driver):
     return WebDriverWait(driver, TIMEOUT)
+
+
+
+@pytest.fixture
+def downloads(folder):
+    for path in folder.iterdir():
+        path.unlink()
+    yield folder
+    for path in folder.iterdir():
+        path.unlink()
+
+
+@pytest.fixture
+def driver(browser_session, downloads):
+    session = browser_session
+    session.implicitly_wait(0)
+    if session.current_url.startswith("http"):
+        session.delete_all_cookies()
+        session.execute_script("localStorage.clear(); sessionStorage.clear()")
+    yield session
 

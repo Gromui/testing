@@ -16,6 +16,7 @@ def login(driver, base_url, password="SuperSecretPassword!", by=By.ID):
 
 def test_login(driver, base_url):
     login(driver, base_url)
+    assert driver.find_element(By.CSS_SELECTOR, "a[href='/logout']").is_displayed()
     assert driver.current_url.endswith("/secure")
 
 
@@ -66,3 +67,4 @@ def test_count(driver, base_url):
     for _ in range(3):
         add.click()
     assert len(driver.find_elements(By.CLASS_NAME, "added-manually")) == 3
+
