@@ -36,7 +36,7 @@ def test_empty(driver, base_url):
 def test_logout(driver, base_url):
     login(driver, base_url)
     driver.find_element(By.LINK_TEXT, "Logout").click()
-    assert driver.find_element(By.ID, "username").is_displayed()
+    assert driver.find_element(By.ID, "login").is_displayed()
     assert driver.current_url.endswith("/login")
 
 

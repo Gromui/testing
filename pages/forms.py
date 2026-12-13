@@ -3,7 +3,7 @@ from selenium.webdriver.support import expected_conditions as ec
 
 
 class LoginPage:
-    USER = (By.ID, "username")
+    USER = (By.CSS_SELECTOR, "#login input#username")
     PASSWORD = (By.ID, "password")
     SUBMIT = (By.CSS_SELECTOR, "#login button")
     FLASH = (By.ID, "flash")
@@ -28,6 +28,7 @@ class LoginPage:
     def logout(self):
         link = self.driver.find_element(*self.LOGOUT)
         link.click()
+        self.wait.until(ec.url_matches(r"/login$"))
         self.wait.until(ec.visibility_of_element_located(self.USER))
         return self
 
