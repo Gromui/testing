@@ -48,6 +48,7 @@ def driver(downloads):
         raise ValueError(f"Unknown browser: {BROWSER}")
     if os.getenv("HEADLESS", "1") == "1":
         options.add_argument("--headless")
+    options.page_load_strategy = "eager"
     with factory(options=options) as session:
         session.set_window_size(1280, 900)
         yield session
@@ -56,3 +57,4 @@ def driver(downloads):
 @pytest.fixture
 def wait(driver):
     return WebDriverWait(driver, TIMEOUT)
+
