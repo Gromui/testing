@@ -8,6 +8,7 @@ from pages.variant import MESSAGES, VariantPages
 @pytest.mark.parametrize("attempt", [1, 2])
 def test_notification(driver, base_url, attempt):
     message = VariantPages(driver, base_url).notify()
+    print(message)
     assert message in MESSAGES, (attempt, message)
 
 
@@ -16,7 +17,10 @@ def test_upload(driver, base_url, upload, wait):
     driver.get(base_url + "/upload")
     driver.find_element(By.ID, "file-upload").send_keys(str(upload))
     driver.find_element(By.ID, "file-submit").click()
-    assert wait.until(ec.visibility_of_element_located((By.ID, "uploaded-files"))).text == upload.name
+    assert (
+        wait.until(ec.visibility_of_element_located((By.ID, "uploaded-files"))).text
+        == upload.name
+    )
     assert driver.find_element(By.TAG_NAME, "h3").text == "File Uploaded!"
 
 
@@ -24,6 +28,7 @@ def test_download(driver, base_url, downloads, wait):
     driver.get(base_url + "/download")
     link = driver.find_element(By.CSS_SELECTOR, 'a[href$=".txt"]')
     target = downloads / link.text
+    assert target.parent == downloads
     link.click()
     wait.until(lambda _: target.is_file())
     assert target.exists()

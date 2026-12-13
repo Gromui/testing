@@ -1,4 +1,5 @@
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as ec
 
 
 class LoginPage:
@@ -8,8 +9,9 @@ class LoginPage:
     FLASH = (By.ID, "flash")
     LOGOUT = (By.CSS_SELECTOR, "a[href='/logout']")
 
-    def __init__(self, driver):
+    def __init__(self, driver, wait):
         self.driver = driver
+        self.wait = wait
 
     def open(self, url):
         self.driver.get(url + "/login")
@@ -18,11 +20,15 @@ class LoginPage:
     def submit(self, user="", password=""):
         self.driver.find_element(*self.USER).send_keys(user)
         self.driver.find_element(*self.PASSWORD).send_keys(password)
-        self.driver.find_element(*self.SUBMIT).click()
+        button = self.driver.find_element(*self.SUBMIT)
+        button.click()
+        self.wait.until(ec.visibility_of_element_located(self.FLASH))
         return self
 
     def logout(self):
-        self.driver.find_element(*self.LOGOUT).click()
+        link = self.driver.find_element(*self.LOGOUT)
+        link.click()
+        self.wait.until(ec.visibility_of_element_located(self.USER))
         return self
 
     @property

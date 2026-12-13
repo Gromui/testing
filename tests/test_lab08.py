@@ -6,7 +6,10 @@ from selenium.webdriver.common.by import By
 
 
 def values(driver, column):
-    return [cell.text for cell in driver.find_elements(By.CSS_SELECTOR, f"#table2 tbody .{column}")]
+    return [
+        cell.text
+        for cell in driver.find_elements(By.CSS_SELECTOR, f"#table2 tbody .{column}")
+    ]
 
 
 def test_rows(driver, base_url):
@@ -18,7 +21,9 @@ def test_rows(driver, base_url):
 
 def test_total(driver, base_url):
     driver.get(base_url + "/tables")
-    assert sum(Decimal(v.removeprefix("$")) for v in values(driver, "dues")) == Decimal("251.00")
+    assert sum(Decimal(v.removeprefix("$")) for v in values(driver, "dues")) == Decimal(
+        "251.00"
+    )
 
 
 def test_sort(driver, base_url, wait):
@@ -44,7 +49,11 @@ def test_images(driver, base_url, wait):
     driver.get(base_url + "/broken_images")
     images = driver.find_elements(By.CSS_SELECTOR, ".example img")
     wait.until(lambda _: all(img.get_property("complete") for img in images))
-    assert [img.get_property("naturalWidth") > 0 for img in images] == [False, False, True]
+    assert [img.get_property("naturalWidth") > 0 for img in images] == [
+        False,
+        False,
+        True,
+    ]
 
 
 def test_scroll(driver, base_url, wait):
@@ -53,9 +62,13 @@ def test_scroll(driver, base_url, wait):
     def count(d):
         return len(d.find_elements(By.CLASS_NAME, "jscroll-added"))
 
-    wait.until(count)
+    wait.until(
+        lambda d: d.execute_script(
+            "return document.documentElement.scrollHeight > innerHeight && jQuery.active === 0"
+        )
+    )
     initial = count(driver)
-    driver.execute_script("window.scrollTo(0, document.body.scrollHeight)")
+    driver.execute_script("window.scrollTo(0, document.documentElement.scrollHeight)")
     wait.until(lambda d: count(d) > initial)
 
 

@@ -4,8 +4,8 @@ from pages.forms import AddRemovePage, LoginPage
 
 
 @pytest.fixture
-def form(driver, base_url):
-    return LoginPage(driver).open(base_url)
+def form(driver, base_url, wait):
+    return LoginPage(driver, wait).open(base_url)
 
 
 @pytest.fixture

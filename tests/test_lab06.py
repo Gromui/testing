@@ -1,8 +1,8 @@
 import pytest
 from selenium.webdriver import ActionChains, Keys
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import Select
 from selenium.webdriver.support import expected_conditions as ec
+from selenium.webdriver.support.ui import Select
 
 from pages.variant import VariantPages
 
@@ -21,17 +21,23 @@ def test_choice(driver, base_url, value):
 
 def test_hover(driver, base_url, wait):
     driver.get(base_url + "/hovers")
-    for i, figure in enumerate(driver.find_elements(By.CLASS_NAME, "figure"), 1):
+    figures = driver.find_elements(By.CLASS_NAME, "figure")
+    assert len(figures) == 3
+    for i, figure in enumerate(figures, 1):
         ActionChains(driver).move_to_element(figure).perform()
-        assert wait.until(ec.visibility_of(figure.find_element(By.TAG_NAME, "h5"))).text == f"name: user{i}"
-    assert i == 3
+        assert (
+            wait.until(ec.visibility_of(figure.find_element(By.TAG_NAME, "h5"))).text
+            == f"name: user{i}"
+        )
 
 
 def test_keys(driver, base_url, wait):
     driver.get(base_url + "/key_presses")
     for name in ["ENTER", "SPACE", "UP", "DOWN", "ESCAPE", "TAB"]:
         ActionChains(driver).send_keys(getattr(Keys, name)).perform()
-        wait.until(ec.text_to_be_present_in_element((By.ID, "result"), "You entered: " + name))
+        wait.until(
+            ec.text_to_be_present_in_element((By.ID, "result"), "You entered: " + name)
+        )
 
 
 @pytest.mark.parametrize("value,expected", [("123", "123"), ("abc", "")])

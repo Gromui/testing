@@ -28,12 +28,15 @@ def test_wrong_password(driver, base_url):
 def test_empty(driver, base_url):
     driver.get(base_url + "/login")
     driver.find_element(By.TAG_NAME, "button").click()
-    assert "Your username is invalid!" in driver.find_element(By.CLASS_NAME, "flash").text
+    assert (
+        "Your username is invalid!" in driver.find_element(By.CLASS_NAME, "flash").text
+    )
 
 
 def test_logout(driver, base_url):
     login(driver, base_url)
     driver.find_element(By.LINK_TEXT, "Logout").click()
+    assert driver.find_element(By.ID, "username").is_displayed()
     assert driver.current_url.endswith("/login")
 
 
@@ -41,9 +44,8 @@ def test_logout(driver, base_url):
 def test_checkbox(driver, base_url, index):
     driver.get(base_url + "/checkboxes")
     box = driver.find_elements(By.CSS_SELECTOR, "#checkboxes input")[index]
-    for state in (True, False):
-        if box.is_selected() != state:
-            box.click()
+    for state in (not box.is_selected(), box.is_selected()):
+        box.click()
         assert box.is_selected() == state
 
 
@@ -67,4 +69,3 @@ def test_count(driver, base_url):
     for _ in range(3):
         add.click()
     assert len(driver.find_elements(By.CLASS_NAME, "added-manually")) == 3
-

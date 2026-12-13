@@ -12,7 +12,9 @@ class VariantPages:
 
     def dialog(self, wait, kind):
         self.driver.get(self.url + "/javascript_alerts")
-        self.driver.find_element(By.CSS_SELECTOR, f'button[onclick="js{kind}()"]').click()
+        self.driver.find_element(
+            By.CSS_SELECTOR, f'button[onclick="js{kind}()"]'
+        ).click()
         return wait.until(ec.alert_is_present())
 
     def result(self):
