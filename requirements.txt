@@ -1,0 +1,6 @@
+selenium==4.27.1
+selene==2.0.0rc9
+pytest==9.2.0
+pytest-html==4.2.0
+pytest-xdist==3.9.0
+requests>=2.32,<3
